@@ -224,6 +224,8 @@ class VideoClassifierCollegeFootballTest < ActiveSupport::TestCase
     [
       "INSTANT REACTION: Wisconsin vs. Notre Dame | COLLEGE FOOTBALL | NBC Sports",
       "Week 2 preview 🏈 FOX College Football",
+      "Jeff Monken previews Army vs. Navy, calls game the 'purity of college football' 🏈 | Pat McAfee Show",
+      "Chris Hassel reacts to Iowa making College Football Playoff, previews matchup vs Tennessee 👀",
       "Ryan Day press conference | ESPN College Football",
       "Northern Illinois Huskies vs. Iowa Hawkeyes HALFTIME HIGHLIGHTS | ESPN College Football",
       "STATEMENT HALF 🔥 Ball State vs. Ohio State HALFTIME Highlights | ESPN College Football"
@@ -275,6 +277,8 @@ class VideoClassifierCollegeFootballTest < ActiveSupport::TestCase
     assert_nil safe_title("SIU-Edwardsville vs. Duke Condensed Game | 2026-27 ACC Men's Basketball")
     assert_nil safe_title("South Carolina vs. Clemson Condensed Game | 2026-27 ACC Women’s Basketball")
     assert_nil safe_title("Michigan vs. Ohio State | BIG TEN BASKETBALL HIGHLIGHTS | 1/10/27 | NBC Sports")
+    # ACC Digital Network doesn't always name the sport.
+    assert_nil safe_title("NC State Wolfpack vs. UNC Greensboro Spartans - Condensed Game")
   end
 
   test "classifies Big 12 Conference extended highlights, stripping AP rankings" do

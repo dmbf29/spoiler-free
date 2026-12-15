@@ -8,11 +8,12 @@ class VideoClassifier
   # Any of these in the title disqualifies the video outright.
   EXCLUDE_PATTERNS = [
     /\breaction\b/i,
+    /\breact(?:s|ing)\b/i,
     /\banalysis\b/i,
     /press conference/i,
     /post-?game/i,
     /pre-?game/i,
-    /\bpreview\b/i,
+    /\bpreview(?:s|ed|ing)?\b/i, # "Coach previews Army vs. Navy" is talk, not a game
     /predictions?/i,
     /\bwatchalong\b/i,
     /watch along/i

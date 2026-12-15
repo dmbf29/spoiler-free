@@ -30,7 +30,12 @@ module Classification
     # separator is loose, so for these we additionally insist on "highlights" or
     # "condensed game" in the title.
     CONFERENCE_BRAND = /(?:big ten|acc|big 12) football/i
-    REQUIRED = [/college football|condensed game|big ten highlights|#{CONFERENCE_BRAND}/i].freeze
+    #
+    # CBS Sports CFB puts "Condensed Game" in a pipe segment ("| Week 6 Condensed
+    # Game"). ACC Digital Network sometimes titles basketball "Team vs. Team -
+    # Condensed Game" with no sport named at all, so a bare "Condensed Game" is
+    # not a signal: it has to follow a pipe.
+    REQUIRED = [/college football|\|[^|]*condensed game|big ten highlights|#{CONFERENCE_BRAND}/i].freeze
     CONFERENCE_GAME = /highlights|condensed game/i
 
     # The Big 12 posts several cuts of every game ("Highlights", "Extended
