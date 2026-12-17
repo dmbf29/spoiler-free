@@ -226,6 +226,9 @@ class VideoClassifierCollegeFootballTest < ActiveSupport::TestCase
       "Week 2 preview 🏈 FOX College Football",
       "Jeff Monken previews Army vs. Navy, calls game the 'purity of college football' 🏈 | Pat McAfee Show",
       "Chris Hassel reacts to Iowa making College Football Playoff, previews matchup vs Tennessee 👀",
+      "Which QB can rise up in Indiana vs. BYU College Football Playoff matchup? | Rushing the Field",
+      "Miami vs. Notre Dame: Battle of College Football's TWO BEST Teams?! | College GameDay Podcast",
+      "Who's the Most Complete Team in College Football? Utah vs. Georgia",
       "Ryan Day press conference | ESPN College Football",
       "Northern Illinois Huskies vs. Iowa Hawkeyes HALFTIME HIGHLIGHTS | ESPN College Football",
       "STATEMENT HALF 🔥 Ball State vs. Ohio State HALFTIME Highlights | ESPN College Football"

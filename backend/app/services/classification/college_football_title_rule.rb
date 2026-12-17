@@ -59,7 +59,15 @@ module Classification
     # Basketball shares the signals above: ACC Digital Network's "2026-27 ACC
     # Men's Basketball" uploads are also "Condensed Game"s, and NBC labels Big Ten
     # basketball "BIG TEN HIGHLIGHTS". Reject anything that says basketball.
-    REJECT = [/half-?time/i, /basketball/i, /condensed game.*\bacc football/i, /\bhighlights\s+(?:vs?\.?|at)\s/i].freeze
+    #
+    # Studio and podcast clips name a matchup and "college football" too: "Which
+    # QB can rise up in Indiana vs. BYU College Football Playoff matchup? |
+    # Rushing the Field". A game recap never asks a question, so any "?" is out,
+    # as are the shows by name.
+    REJECT = [
+      /half-?time/i, /basketball/i, /condensed game.*\bacc football/i, /\bhighlights\s+(?:vs?\.?|at)\s/i,
+      /\?/, /rushing the field/i, /podcast/i
+    ].freeze
 
     def safe_title_for(title)
       return unless REQUIRED.all? { |pattern| title.match?(pattern) }
