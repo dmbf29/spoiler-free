@@ -17,7 +17,8 @@ module Youtube
     end
 
     def title
-      raw.dig("snippet", "title").to_s
+      # Some titles arrive HTML-escaped ("Alabama A&amp;M").
+      CGI.unescapeHTML(raw.dig("snippet", "title").to_s)
     end
 
     def description

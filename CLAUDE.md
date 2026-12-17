@@ -77,7 +77,9 @@ Deterministic, title-based, no AI. Kept out of the job and the YouTube client.
   strips channel cruft: NBC/CBS suffixes ("(En Español)", ": Extended Highlights"),
   the FOX "🏈 FOX College Football" tail, an ESPN hype phrase before the matchup
   (set off by an emoji), a trailing "Condensed Game", and AP-ranking prefixes
-  ("No. 12 ", "#3 "). The " at " separator (Big Ten's "Away at Home") is opt-in
+  ("No. 12 ", "#3 "), and a leading bowl/championship label ("IRON BOWL: ").
+  The college rule also rejects "teams" carrying result words or a
+  possessive (talk/throwback clips, which can spoil). The " at " separator (Big Ten's "Away at Home") is opt-in
   via `split(allow_at: true)`; it's too loose to try on every title.
 - **Conference channels** (`CollegeFootballTitleRule`): Big Ten Football, ACC
   Digital Network and Big 12 Conference brand titles "<conference> Football" and

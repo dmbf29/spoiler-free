@@ -10,6 +10,11 @@ module Classification
     # Emoji (Symbol, other) plus an optional variation selector, e.g. "🏈", "🔥".
     EMOJI = /\p{So}\u{FE0F}?/
 
+    # An event label ahead of the matchup: "IRON BOWL: Auburn vs. Alabama",
+    # "MAC Championship: Toledo vs. Buffalo". Deliberately narrow: stripping any
+    # "Something: " would let talk segments and old classics through.
+    EVENT_LABEL = /\A[^\d:|]*\b(?:bowl|championship):\s+/i
+
     module_function
 
     # Returns [home, away] or nil. NBC lists soccer as "Home v. Away" and college
@@ -32,6 +37,7 @@ module Classification
       # ESPN can lead with a hype phrase before the matchup, always set off by an
       # emoji: "Mason Heintschel 7 TDs 🔥 Miami (OH) RedHawks vs. Pittsburgh...".
       segment = segment.sub(/\A.*#{EMOJI}\s+/, "").strip
+      segment = segment.sub(EVENT_LABEL, "")
 
       return if segment.empty?
 

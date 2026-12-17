@@ -66,8 +66,14 @@ module Classification
     # as are the shows by name.
     REJECT = [
       /half-?time/i, /basketball/i, /condensed game.*\bacc football/i, /\bhighlights\s+(?:vs?\.?|at)\s/i,
-      /\?/, /rushing the field/i, /podcast/i
+      /\?/, /rushing the field/i, /podcast/i, /all roads lead/i
     ].freeze
+
+    # A "team" carrying any of these is talk about a game, not a matchup, and may
+    # give the result away: "Arch Manning after Texas' win vs. LSU", or the
+    # throwback "Bryce Young's Alabama vs. Jayden Daniels' LSU". Checked on the
+    # parsed sides only, so a hype prefix on a real recap doesn't count.
+    NOT_A_TEAM = /\b(?:after|wins?|won|loss|lost|beats?|defeats?|upsets?)\b|['’]s\s/i
 
     def safe_title_for(title)
       return unless REQUIRED.all? { |pattern| title.match?(pattern) }
@@ -78,6 +84,7 @@ module Classification
       teams = MatchupParser.split(title, allow_at: title.match?(CONFERENCE_BRAND))
       return if teams.nil?
       return if teams.any? { |team| team.match?(/\d/) } # never let a score slip through
+      return if teams.any? { |team| team.match?(NOT_A_TEAM) }
 
       "#{teams[0]} vs #{teams[1]}"
     end

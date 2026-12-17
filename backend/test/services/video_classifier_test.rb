@@ -320,4 +320,32 @@ class VideoClassifierCollegeFootballTest < ActiveSupport::TestCase
     )
     assert_equal competitions(:premier_league), result.competition
   end
+
+  test "rejects college football talk and throwbacks that only look like matchups" do
+    [
+      "'This is what college football is all about' \u{1F5E3}\u{FE0F} Arch Manning after Texas' win vs. LSU | ESPN College Football",
+      "Michigan Wolverines vs Ohio State Buckeyes: All Roads Lead to \"The Game\" | FOX College Football",
+      "College Football Week 2 warm takes: Michigan to have trouble vs. Oklahoma | Not So Fast | NBC Sports",
+      "Michigan vs Ohio State: EVERY TOUCHDOWN from The Game Since 2017 | FOX College Football",
+      "2OT CLASSIC \u{1F525} 2024 CFP Quarterfinal: No. 5 Texas vs. No. 4 Arizona State | ESPN College Football",
+      "Highlights: Best of Jeremiah Smith's monster 2026 season at Ohio State | Big Ten Football",
+      "OVERTIME THRILLER \u{1F525} Bryce Young\u2019s Alabama vs. Jayden Daniels\u2019 LSU | ESPN College Football"
+    ].each do |title|
+      assert_nil Classification::CollegeFootballTitleRule.new.safe_title_for(title), title
+    end
+  end
+
+  test "strips event labels from college football matchups" do
+    rule = Classification::CollegeFootballTitleRule.new
+
+    assert_equal "Auburn Tigers vs Alabama Crimson Tide",
+                 rule.safe_title_for("IRON BOWL: Auburn Tigers vs. Alabama Crimson Tide | Full Game Highlights | ESPN College Football")
+    assert_equal "Toledo Rockets vs Buffalo Bulls",
+                 rule.safe_title_for("MAC Championship: Toledo Rockets vs. Buffalo Bulls | Full Game Highlights | ESPN College Football")
+  end
+
+  test "unescapes HTML entities in upload titles" do
+    upload = Youtube::Upload.new("snippet" => { "title" => "Alabama A&amp;M vs. Prairie View A&amp;M" })
+    assert_equal "Alabama A&M vs. Prairie View A&M", upload.title
+  end
 end

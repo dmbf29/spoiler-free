@@ -51,12 +51,13 @@ namespace :youtube do
   end
 
   desc "Re-run the classifier over already-stored uploads: promotes newly-matching " \
-       "ones and demotes highlights that no longer qualify. No API calls."
+       "ones, demotes highlights that no longer qualify and refreshes changed titles. No API calls."
   task reclassify: :environment do
     classifier = VideoClassifier.new(competitions: Competition.active.includes(:sport))
     matcher = GameMatcher.new
     promoted = 0
     demoted = 0
+    retitled = 0
 
     Video.find_each do |video|
       upload = Youtube::Upload.new("snippet" => { "title" => video.original_title })
@@ -71,9 +72,14 @@ namespace :youtube do
         video.update!(competition: nil, safe_title: nil, game: nil, is_highlight: false)
         demoted += 1
         puts "  - #{video.original_title}"
+      elsif result.highlight? && result.safe_title != video.safe_title
+        puts "  ~ #{video.safe_title} -> #{result.safe_title}"
+        video.update!(safe_title: result.safe_title)
+        matcher.call(video) if video.game_id.nil?
+        retitled += 1
       end
     end
 
-    puts "Reclassified stored uploads: #{promoted} promoted, #{demoted} demoted."
+    puts "Reclassified stored uploads: #{promoted} promoted, #{demoted} demoted, #{retitled} retitled."
   end
 end
