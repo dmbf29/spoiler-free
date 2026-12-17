@@ -3,7 +3,11 @@ require "test_helper"
 class ScheduleSynchronizerTest < ActiveSupport::TestCase
   # Stands in for Espn::Client.
   class FakeClient
-    def initialize(events, week: 9, calendar_weeks: (1..15))
+    attr_reader :requested
+
+    def initialize(events, week: 9, season_type: 2, calendar_weeks: (1..15))
+      @season_type = season_type
+      @requested = []
       @events = events
       @week = week
       @calendar_weeks = calendar_weeks
@@ -11,13 +15,14 @@ class ScheduleSynchronizerTest < ActiveSupport::TestCase
 
     def current_week
       {
-        season: 2026, season_type: 2, week: @week,
+        season: 2026, season_type: @season_type, week: @week,
         calendar: @calendar_weeks.map { |w| { week: w, start: nil, end: nil } }
       }
     end
 
     def week_events(season:, week:, season_type: 2)
-      @events.select { |e| e.week == week }.tap { |_| season && season_type }
+      @requested << [season_type, week]
+      season_type == 2 ? @events.select { |e| e.week == week } : []
     end
 
     def conference_names = { "151" => "American", "5" => "Independents" }
@@ -105,12 +110,25 @@ class ScheduleSynchronizerTest < ActiveSupport::TestCase
     end
   end
 
-  test "sync_current covers this week and the next, capped at the end of the calendar" do
+  test "sync_current covers this week and the next, adding bowls at the end of the calendar" do
     client_events = [event(id: "1", week: 9), event(id: "2", week: 10, home_id: "30", away_id: "40")]
     summaries = sync(client_events).sync_current
     assert_equal [9, 10], summaries.map(&:week)
 
-    summaries = sync([], week: 15).sync_current
-    assert_equal [15], summaries.map(&:week)
+    client = FakeClient.new([], week: 15)
+    ScheduleSynchronizer.new(@competition, client: client).sync_current
+    assert_equal [[2, 15], [3, 1]], client.requested
+  end
+
+  test "sync_current only syncs bowls during the postseason" do
+    client = FakeClient.new([], week: 1, season_type: 3)
+    ScheduleSynchronizer.new(@competition, client: client).sync_current
+    assert_equal [[3, 1]], client.requested
+  end
+
+  test "sync_season backfills the regular season and bowls even in the postseason" do
+    client = FakeClient.new([], week: 1, season_type: 3, calendar_weeks: (1..2))
+    ScheduleSynchronizer.new(@competition, client: client).sync_season
+    assert_equal [[2, 1], [2, 2], [3, 1]], client.requested
   end
 end

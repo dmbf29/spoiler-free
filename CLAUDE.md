@@ -143,7 +143,10 @@ Add classifier tests with real title strings.
   `home_rank`/`away_rank` are a **pre-game snapshot**, set only while the game is
   `scheduled` — post-game rankings can reveal the result.
 - `SyncCollegeFootballScheduleJob` (every 30 min, production) syncs the current
-  + next week. Rake: `schedule:sync`, `schedule:sync_season` (backfill all weeks),
+  + next week. **Bowls and playoff games** are ESPN season type 3, week 1; they're
+  synced from the last regular-season weeks on, and the API/UI list them all as one
+  `week=bowls` entry after the numbered weeks.
+  Rake: `schedule:sync`, `schedule:sync_season` (backfill all weeks + bowls),
   `schedule:sync_week[season,week]`.
 - `GET /api/v1/games?week=<n>&season=<year>&competition=<slug>` — defaults to the
   current week; returns `{season, week, weeks, games}`; each game has a

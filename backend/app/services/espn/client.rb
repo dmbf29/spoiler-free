@@ -8,14 +8,17 @@ module Espn
     # ESPN group id for FBS (Division I). FCS is a different group.
     FBS_GROUP = "80".freeze
     REGULAR_SEASON = 2
+    POSTSEASON = 3
+    # ESPN files every bowl and playoff game under postseason week 1.
+    BOWL_WEEK = 1
 
     def initialize(base_url:, group: FBS_GROUP)
       @base_url = base_url
       @group = group
     end
 
-    # Current week, season and the season's week calendar, from the default
-    # scoreboard: { season:, season_type:, week:, calendar: [{ week:, start:, end: }] }
+    # Current week, season and the regular season's week calendar, from the
+    # default scoreboard: { season:, season_type:, week:, calendar: [{ week:, start:, end: }] }
     def current_week
       data = get("scoreboard", groups: @group, limit: 1)
       calendar = data.dig("leagues", 0, "calendar", 0, "entries").to_a.map do |entry|

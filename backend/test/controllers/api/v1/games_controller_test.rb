@@ -49,6 +49,24 @@ class Api::V1::GamesControllerTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "safe_title"
   end
 
+  test "lists every postseason game as one bowls entry after the weeks" do
+    make_game("bowl", week: 1, kickoff: 40.days.from_now).update!(season_type: 3)
+
+    get "/api/v1/games", params: { week: "bowls" }
+    body = JSON.parse(response.body)
+    assert_equal "bowls", body["week"]
+    assert_equal [9, 10, "bowls"], body["weeks"]
+    assert_equal 1, body["games"].size
+  end
+
+  test "defaults to bowls once the regular season is over" do
+    Game.update_all(kickoff_at: 10.days.ago)
+    make_game("bowl", week: 1, kickoff: 1.day.from_now).update!(season_type: 3)
+
+    get "/api/v1/games"
+    assert_equal "bowls", JSON.parse(response.body)["week"]
+  end
+
   test "selects a week explicitly" do
     get "/api/v1/games", params: { week: 10 }
     assert_equal 1, JSON.parse(response.body)["games"].size

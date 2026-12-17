@@ -2,8 +2,11 @@
 # time. Idempotent: safe to run on a schedule. Stores only what Espn::Event
 # exposes (no scores, records or raw payload).
 class ScheduleSynchronizer
-  Summary = Struct.new(:week, :games, :created, keyword_init: true) do
-    def to_s = "week #{week}: #{games} games (#{created} new)"
+  Summary = Struct.new(:week, :season_type, :games, :created, keyword_init: true) do
+    def to_s
+      label = season_type == Espn::Client::POSTSEASON ? "bowls" : "week #{week}"
+      "#{label}: #{games} games (#{created} new)"
+    end
   end
 
   def initialize(competition, client: nil)
@@ -15,27 +18,36 @@ class ScheduleSynchronizer
     @client = client || Espn::Client.new(base_url: competition.api_url)
   end
 
-  # Current week plus the next `ahead` weeks.
+  # Current week plus the next `ahead` weeks. Bowls are included from the last
+  # regular-season weeks on, and are all that's synced once the postseason starts.
   def sync_current(ahead: 1)
     current = @client.current_week
+    return [sync_bowls(current[:season])] unless current[:season_type] == Espn::Client::REGULAR_SEASON
+
     last_week = current[:calendar].map { |e| e[:week] }.max || current[:week]
-    (current[:week]..[current[:week] + ahead, last_week].min).map do |week|
-      sync_week(current[:season], week, season_type: current[:season_type])
+    summaries = (current[:week]..[current[:week] + ahead, last_week].min).map do |week|
+      sync_week(current[:season], week)
     end
+    summaries << sync_bowls(current[:season]) if current[:week] + ahead >= last_week
+    summaries
   end
 
-  # Every regular-season week on ESPN's calendar (backfill / season start).
+  # Every week on ESPN's regular-season calendar, then the bowls (backfill /
+  # season start).
   def sync_season
     current = @client.current_week
-    current[:calendar].map do |entry|
-      sync_week(current[:season], entry[:week], season_type: current[:season_type])
-    end
+    current[:calendar].map { |entry| sync_week(current[:season], entry[:week]) } +
+      [sync_bowls(current[:season])]
+  end
+
+  def sync_bowls(season)
+    sync_week(season, Espn::Client::BOWL_WEEK, season_type: Espn::Client::POSTSEASON)
   end
 
   def sync_week(season, week, season_type: Espn::Client::REGULAR_SEASON)
     events = @client.week_events(season: season, week: week, season_type: season_type).select(&:complete?)
     created = events.count { |event| upsert(event) }
-    Summary.new(week: week, games: events.size, created: created)
+    Summary.new(week: week, season_type: season_type, games: events.size, created: created)
   end
 
   private

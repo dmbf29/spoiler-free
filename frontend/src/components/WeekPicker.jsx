@@ -1,4 +1,5 @@
-// Prev/next stepper over the weeks the API says have games.
+// Prev/next stepper over the weeks the API says have games: week numbers, then
+// "bowls" for the postseason.
 export default function WeekPicker({ week, weeks, onChange }) {
   const index = weeks.indexOf(week)
   const prev = index > 0 ? weeks[index - 1] : null
@@ -16,10 +17,10 @@ export default function WeekPicker({ week, weeks, onChange }) {
       </button>
       <label className="week-picker__select">
         <span className="sr-only">Week</span>
-        <select value={week ?? ''} onChange={(event) => onChange(Number(event.target.value))}>
+        <select value={week ?? ''} onChange={(event) => onChange(weeks.find((w) => String(w) === event.target.value))}>
           {weeks.map((w) => (
             <option key={w} value={w}>
-              Week {w}
+              {w === 'bowls' ? 'Bowls' : `Week ${w}`}
             </option>
           ))}
         </select>
